@@ -105,6 +105,12 @@
       }
     }
 
+    /* Mejoras táctiles en móvil */
+    button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
     .thin-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -114,7 +120,7 @@
     }
   </style>
 </head>
-<body class="pt-4 pb-3 px-4 sm:px-6 flex flex-col items-center">
+<body class="pt-3.5 pb-6 px-3.5 sm:px-6 flex flex-col items-center">
 
   <div class="garland"></div>
   <canvas id="snow-canvas"></canvas>
@@ -137,7 +143,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#017946] text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-[#017946] text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
     Listo
   </div>
 
@@ -145,8 +151,8 @@
   <div class="relative z-10 w-full max-w-6xl flex flex-col lg:h-full">
 
     <!-- Top Bar -->
-    <header class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 shrink-0">
-      <div class="flex items-center gap-3">
+    <header class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 mb-3 shrink-0">
+      <div class="flex items-center gap-2.5">
         <div class="text-3xl sm:text-4xl drop-shadow">❄️</div>
         <div>
           <span class="block text-[10px] font-bold uppercase tracking-[0.22em] text-sky-100">
@@ -158,14 +164,14 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnModeBase" onclick="setMode('base')" class="text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0">
-          📺 Pantalla Base
+      <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <button id="btnModeBase" onclick="setMode('base')" class="text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0 whitespace-nowrap">
+          📺 Base
         </button>
-        <button id="btnModeMobile" onclick="setMode('mobile')" class="text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0">
-          📱 Vista Celular
+        <button id="btnModeMobile" onclick="setMode('mobile')" class="text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0 whitespace-nowrap">
+          📱 Celular
         </button>
-        <button onclick="openConfig()" class="text-xs px-3.5 py-2 rounded-full bg-[#df4d47] hover:bg-[#c93d37] text-white font-semibold shadow transition border-0">
+        <button onclick="openConfig()" class="text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#df4d47] hover:bg-[#c93d37] text-white font-semibold shadow transition border-0 whitespace-nowrap">
           ⚙️ Editar
         </button>
       </div>
@@ -323,16 +329,16 @@
     </main>
 
     <!-- ==================== VISTA CELULAR ==================== -->
-    <main id="view-mobile" class="hidden w-full max-w-md mx-auto glass-xmas rounded-3xl p-5 flex-col gap-4 my-auto">
+    <main id="view-mobile" class="hidden w-full max-w-md mx-auto glass-xmas rounded-3xl p-4 sm:p-5 flex-col gap-4 my-2 sm:my-auto">
 
       <!-- Login -->
-      <section id="mobile-login" class="flex flex-col gap-3">
+      <section id="mobile-login" class="flex flex-col gap-3.5">
         <div class="text-center">
           <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">❄️ Feliz Navidad</span>
           <h2 class="font-xmas text-3xl text-white mt-1">¿Quién eres?</h2>
           <p class="text-xs text-slate-200 mt-1">Elige tu nombre para recibir tus pistas y votar.</p>
         </div>
-        <div id="mobileIdentityGrid" class="grid grid-cols-2 gap-2.5 mt-1"></div>
+        <div id="mobileIdentityGrid" class="grid grid-cols-2 gap-3 mt-1"></div>
       </section>
 
       <!-- App -->
@@ -340,45 +346,45 @@
         <div class="flex items-center justify-between pb-3 border-b border-white/15">
           <div>
             <span class="text-[10px] uppercase tracking-widest text-slate-300">Conectado como</span>
-            <div id="mobileUserName" class="text-lg font-extrabold text-white">-</div>
+            <div id="mobileUserName" class="text-xl font-extrabold text-white">-</div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
             <span id="mobileSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow"></span>
-            <button onclick="logoutMobile()" class="text-[11px] px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white border-0">
+            <button onclick="logoutMobile()" class="text-xs px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold border-0">
               Cambiar
             </button>
           </div>
         </div>
 
         <!-- Waiting / Wheel -->
-        <div id="mobile-state-wheel" class="py-8 text-center space-y-2">
-          <div class="text-5xl animate-bounce">🎅</div>
-          <h3 class="font-xmas text-2xl text-white">Mira la pantalla base</h3>
-          <p class="text-xs text-slate-200">
+        <div id="mobile-state-wheel" class="py-10 text-center space-y-2.5">
+          <div class="text-6xl animate-bounce">🎅</div>
+          <h3 class="font-xmas text-3xl text-white">Mira la pantalla base</h3>
+          <p class="text-sm text-slate-200 px-2">
             Estamos girando la ruleta para elegir al siguiente concursante.
           </p>
         </div>
 
         <!-- Clues -->
-        <div id="mobile-state-clues" class="hidden flex-col gap-3 text-center py-2">
-          <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">
+        <div id="mobile-state-clues" class="hidden flex-col gap-3.5 text-center py-2">
+          <span class="text-xs uppercase tracking-[0.2em] text-emerald-300 font-bold">
             Turno de <span id="mobileCluesRecipient"></span>
           </span>
-          <div id="mobileClueCard" class="p-5 rounded-2xl bg-[#df4d47] shadow-inner"></div>
+          <div id="mobileClueCard" class="p-6 rounded-2xl bg-[#df4d47] shadow-inner"></div>
         </div>
 
         <!-- Voting -->
-        <div id="mobile-state-voting" class="hidden flex-col gap-3">
+        <div id="mobile-state-voting" class="hidden flex-col gap-3.5">
           <div class="text-center">
-            <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">🎁 ¡A votar!</span>
-            <h3 class="text-base font-extrabold text-white mt-0.5">
+            <span class="text-xs uppercase tracking-[0.2em] text-emerald-300 font-bold">🎁 ¡A votar!</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5 leading-snug">
               ¿Quién es el Amigo Secreto de <span id="mobileVotingRecipient" class="text-rose-300"></span>?
             </h3>
           </div>
 
-          <div id="mobileVoteGrid" class="grid grid-cols-2 gap-2.5"></div>
+          <div id="mobileVoteGrid" class="grid grid-cols-2 gap-3"></div>
 
-          <p id="mobileVoteConfirmed" class="hidden text-center text-xs text-white font-bold bg-[#017946] py-2 rounded-xl shadow">
+          <p id="mobileVoteConfirmed" class="hidden text-center text-xs text-white font-bold bg-[#017946] py-3 rounded-2xl shadow">
             ✓ ¡Voto registrado! Mira los resultados en la pantalla base.
           </p>
         </div>
@@ -387,8 +393,8 @@
   </div>
 
   <!-- Config Modal -->
-  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-xmas w-full max-w-2xl rounded-3xl p-5 max-h-[90vh] flex flex-col">
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="glass-xmas w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
           <h2 id="configTitle" class="font-xmas text-2xl text-white">Cargar Pistas</h2>
@@ -440,11 +446,11 @@
           </p>
         </div>
 
-        <div class="pt-2 mt-auto flex justify-between gap-2">
-          <button onclick="showConfigSelect()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">
+        <div class="pt-3 mt-auto flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
+          <button onclick="showConfigSelect()" class="w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white border-0">
             ← Volver
           </button>
-          <button onclick="saveSingleClues()" class="px-5 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">
+          <button onclick="saveSingleClues()" class="w-full sm:w-auto px-5 py-3 sm:py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-sm sm:text-xs border-0 shadow">
             Guardar mis pistas
           </button>
         </div>
@@ -690,14 +696,14 @@
         viewBase.classList.remove('hidden');
         viewMobile.classList.add('hidden');
         viewMobile.classList.remove('flex');
-        btnBase.className = 'text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0';
-        btnMobile.className = 'text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0';
+        btnBase.className = 'text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0 whitespace-nowrap';
+        btnMobile.className = 'text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0 whitespace-nowrap';
       } else {
         viewBase.classList.add('hidden');
         viewMobile.classList.remove('hidden');
         viewMobile.classList.add('flex');
-        btnMobile.className = 'text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0';
-        btnBase.className = 'text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0';
+        btnMobile.className = 'text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0 whitespace-nowrap';
+        btnBase.className = 'text-[11px] sm:text-xs px-2 sm:px-3.5 py-2.5 sm:py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0 whitespace-nowrap';
       }
       renderAll();
     };
@@ -960,7 +966,7 @@
         login.classList.remove('hidden');
         app.classList.add('hidden');
         document.getElementById('mobileIdentityGrid').innerHTML = state.participants.map(p => `
-          <button onclick="selectMobileUser('${p.recipient}')" class="p-3 rounded-2xl bg-slate-700 hover:bg-[#017946] text-sm font-bold text-white transition active:scale-95 border-0 shadow">
+          <button onclick="selectMobileUser('${p.recipient}')" class="min-h-[52px] p-3.5 rounded-2xl bg-slate-700 hover:bg-[#017946] text-base font-bold text-white transition active:scale-95 border-0 shadow">
             ${p.recipient}
           </button>
         `).join('');
@@ -1008,7 +1014,7 @@
         document.getElementById('mobileVoteGrid').innerHTML = state.participants.map(p => {
           const selected = myVote === p.recipient;
           return `
-            <button onclick="castVote('${p.recipient}')" class="p-3 rounded-2xl font-bold text-sm transition active:scale-95 border-0 shadow ${selected ? 'bg-[#017946] text-white' : 'bg-slate-700 text-white hover:bg-slate-600'}">
+            <button onclick="castVote('${p.recipient}')" class="min-h-[52px] p-3.5 rounded-2xl font-bold text-base transition active:scale-95 border-0 shadow ${selected ? 'bg-[#017946] text-white' : 'bg-slate-700 text-white hover:bg-slate-600'}">
               ${selected ? '✓ ' : ''}${p.recipient}
             </button>
           `;
@@ -1057,10 +1063,10 @@
         return `
           <button
             ${ready ? 'disabled' : `onclick="openSingleClueEditor(${i})"`}
-            class="p-3 rounded-2xl ${ready ? 'bg-[#017946]/70 cursor-not-allowed opacity-85' : 'bg-slate-700 hover:bg-[#017946] active:scale-95'} text-white font-bold text-sm transition border-0 shadow flex flex-col items-center gap-1"
+            class="min-h-[58px] p-3.5 rounded-2xl ${ready ? 'bg-[#017946]/70 cursor-not-allowed opacity-85' : 'bg-slate-700 hover:bg-[#017946] active:scale-95'} text-white font-bold text-base sm:text-sm transition border-0 shadow flex flex-col items-center justify-center gap-0.5"
           >
             <span>${p.recipient}</span>
-            <span class="text-[10px] font-medium ${ready ? 'text-emerald-100' : 'text-slate-300'}">
+            <span class="text-[11px] font-medium ${ready ? 'text-emerald-100' : 'text-slate-300'}">
               ${ready ? '🔒 Listo' : 'Sin pistas'}
             </span>
           </button>
