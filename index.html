@@ -389,19 +389,92 @@
   <!-- Config Modal -->
   <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-xmas w-full max-w-2xl rounded-3xl p-5 max-h-[90vh] flex flex-col">
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="font-xmas text-2xl text-white">Editar Participantes y Pistas</h2>
-          <p class="text-xs text-slate-200">Configura los 8 nombres y sus 3 pistas.</p>
+          <h2 id="configTitle" class="font-xmas text-2xl text-white">Cargar Pistas</h2>
+          <p id="configSubtitle" class="text-xs text-slate-200">Selecciona a la persona a la que le regalas (tu amigo secreto).</p>
         </div>
-        <button onclick="closeConfig()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">
-          Cerrar
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="btnAdminView" onclick="openAdminPrompt()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-emerald-300 font-semibold border-0">
+            🔒 Admin
+          </button>
+          <button onclick="closeConfig()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">
+            Cerrar
+          </button>
+        </div>
       </div>
-      <div id="configList" class="overflow-y-auto thin-scroll space-y-2.5 pr-1 flex-1"></div>
-      <div class="pt-3 mt-3 border-t border-white/15 flex justify-end gap-2">
-        <button onclick="closeConfig()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">Cancelar</button>
-        <button onclick="saveConfig()" class="px-4 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">Guardar cambios</button>
+
+      <!-- Vista 1: Elegir a quién le regalo -->
+      <div id="config-step-select" class="overflow-y-auto thin-scroll flex-1 py-1">
+        <div id="configRecipientGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        <p class="text-[11px] text-slate-300/80 text-center mt-4">
+          Las pistas quedan ocultas para que nadie haga trampa. Solo el admin con contraseña puede verlas todas.
+        </p>
+      </div>
+
+      <!-- Vista 2: Ingresar las 3 pistas para esa persona -->
+      <div id="config-step-single" class="hidden flex-col gap-3 flex-1 overflow-y-auto thin-scroll py-1">
+        <div class="p-3 rounded-2xl bg-[#df4d47]/25 text-center">
+          <span class="text-[10px] uppercase tracking-widest text-rose-200 font-bold">Le regalas a:</span>
+          <div id="selectedRecipientName" class="font-xmas text-3xl text-white leading-tight">-</div>
+          <p class="text-[11px] text-slate-200 mt-1">
+            Escribe <b>3 pistas sobre TI</b> para que los demás adivinen que eres su amigo secreto.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-200 mb-1">Pista 1</label>
+            <input id="singleClue0" type="text" placeholder="Ej: Me gusta el café helado" class="w-full px-3 py-2 rounded-xl bg-slate-800 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#017946] border-0" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-200 mb-1">Pista 2</label>
+            <input id="singleClue1" type="text" placeholder="Ej: Nací en invierno" class="w-full px-3 py-2 rounded-xl bg-slate-800 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#017946] border-0" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-200 mb-1">Pista 3</label>
+            <input id="singleClue2" type="text" placeholder="Ej: Siempre llego tarde" class="w-full px-3 py-2 rounded-xl bg-slate-800 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#017946] border-0" />
+          </div>
+          <p id="singleClueError" class="hidden text-xs text-rose-200 bg-[#df4d47]/25 px-3 py-2 rounded-xl text-center font-semibold">
+            ⚠️ Debes llenar las 3 pistas para poder guardar.
+          </p>
+        </div>
+
+        <div class="pt-2 mt-auto flex justify-between gap-2">
+          <button onclick="showConfigSelect()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">
+            ← Volver
+          </button>
+          <button onclick="saveSingleClues()" class="px-5 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">
+            Guardar mis pistas
+          </button>
+        </div>
+      </div>
+
+      <!-- Vista 3: Login Admin -->
+      <div id="config-step-admin-login" class="hidden flex-col gap-3 items-center justify-center py-6 flex-1">
+        <div class="text-4xl">🔐</div>
+        <h3 class="text-base font-bold text-white">Acceso de Administrador</h3>
+        <p class="text-xs text-slate-300 text-center max-w-xs">
+          Ingresa la contraseña para ver y editar todas las pistas.
+        </p>
+        <input id="adminPasswordInput" type="password" placeholder="Contraseña" class="w-full max-w-xs px-3 py-2 rounded-xl bg-slate-800 text-sm text-white text-center placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#017946] border-0" />
+        <p id="adminErrorMsg" class="hidden text-xs text-rose-300 font-semibold">Contraseña incorrecta</p>
+        <div class="flex gap-2 mt-1">
+          <button onclick="showConfigSelect()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">Volver</button>
+          <button onclick="verifyAdminPassword()" class="px-5 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">Entrar</button>
+        </div>
+      </div>
+
+      <!-- Vista 4: Panel Admin (todas las pistas) -->
+      <div id="config-step-admin-list" class="hidden flex-col flex-1 min-h-0">
+        <div id="configList" class="overflow-y-auto thin-scroll space-y-2.5 pr-1 flex-1"></div>
+        <div class="pt-3 mt-3 border-t border-white/15 flex justify-between gap-2">
+          <button onclick="showConfigSelect()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">← Vista simple</button>
+          <div class="flex gap-2">
+            <button onclick="closeConfig()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">Cancelar</button>
+            <button onclick="saveConfig()" class="px-4 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">Guardar cambios</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -423,14 +496,14 @@
     const sliceColors = ['#df4d47', '#017946', '#333b48', '#c83e38', '#028c52', '#475263', '#e05c56', '#016037'];
 
     const defaultParticipants = [
-      { recipient: 'Cristian', clues: ['Pista 1 de Cristian', 'Pista 2 de Cristian', 'Pista 3 de Cristian'] },
-      { recipient: 'Lore', clues: ['Pista 1 de Lore', 'Pista 2 de Lore', 'Pista 3 de Lore'] },
-      { recipient: 'Toti', clues: ['Pista 1 de Toti', 'Pista 2 de Toti', 'Pista 3 de Toti'] },
-      { recipient: 'Pato', clues: ['Pista 1 de Pato', 'Pista 2 de Pato', 'Pista 3 de Pato'] },
-      { recipient: 'Pelao', clues: ['Pista 1 de Pelao', 'Pista 2 de Pelao', 'Pista 3 de Pelao'] },
-      { recipient: 'Javi', clues: ['Pista 1 de Javi', 'Pista 2 de Javi', 'Pista 3 de Javi'] },
-      { recipient: 'Panchi', clues: ['Pista 1 de Panchi', 'Pista 2 de Panchi', 'Pista 3 de Panchi'] },
-      { recipient: 'Fran', clues: ['Pista 1 de Fran', 'Pista 2 de Fran', 'Pista 3 de Fran'] }
+      { recipient: 'Cristian', clues: ['', '', ''] },
+      { recipient: 'Lore', clues: ['', '', ''] },
+      { recipient: 'Toti', clues: ['', '', ''] },
+      { recipient: 'Pato', clues: ['', '', ''] },
+      { recipient: 'Pealo', clues: ['', '', ''] },
+      { recipient: 'Javi', clues: ['', '', ''] },
+      { recipient: 'Panchi', clues: ['', '', ''] },
+      { recipient: 'Fran', clues: ['', '', ''] }
     ];
 
     let state = {
@@ -950,7 +1023,119 @@
     }
 
     // Config Modal
-    window.openConfig = () => {
+    const ADMIN_PASSWORD = 'navidad2026';
+    let selectedConfigIndex = null;
+
+    function toggleConfigStep(stepId) {
+      ['config-step-select', 'config-step-single', 'config-step-admin-login', 'config-step-admin-list'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === stepId) {
+          el.classList.remove('hidden');
+          if (id !== 'config-step-select') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function hasRealClues(p) {
+      if (!p || !Array.isArray(p.clues)) return false;
+      const filled = p.clues.filter(c => c && c.trim() && !c.startsWith('Pista 1 de ') && !c.startsWith('Pista 2 de ') && !c.startsWith('Pista 3 de '));
+      return filled.length > 0;
+    }
+
+    window.showConfigSelect = () => {
+      selectedConfigIndex = null;
+      document.getElementById('configTitle').textContent = 'Cargar Pistas';
+      document.getElementById('configSubtitle').textContent = 'Selecciona a la persona a la que le regalas (tu amigo secreto).';
+      document.getElementById('btnAdminView').classList.remove('hidden');
+
+      document.getElementById('configRecipientGrid').innerHTML = state.participants.map((p, i) => {
+        const ready = hasRealClues(p);
+        return `
+          <button
+            ${ready ? 'disabled' : `onclick="openSingleClueEditor(${i})"`}
+            class="p-3 rounded-2xl ${ready ? 'bg-[#017946]/70 cursor-not-allowed opacity-85' : 'bg-slate-700 hover:bg-[#017946] active:scale-95'} text-white font-bold text-sm transition border-0 shadow flex flex-col items-center gap-1"
+          >
+            <span>${p.recipient}</span>
+            <span class="text-[10px] font-medium ${ready ? 'text-emerald-100' : 'text-slate-300'}">
+              ${ready ? '🔒 Listo' : 'Sin pistas'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      toggleConfigStep('config-step-select');
+    };
+
+    window.openSingleClueEditor = (idx) => {
+      const person = state.participants[idx];
+      if (!person) return;
+      if (hasRealClues(person)) {
+        showToast('Estas pistas ya fueron guardadas');
+        return;
+      }
+      selectedConfigIndex = idx;
+      document.getElementById('configTitle').textContent = 'Tus 3 Pistas Secretas';
+      document.getElementById('configSubtitle').textContent = 'Nadie podrá ver lo que escribas aquí.';
+      document.getElementById('selectedRecipientName').textContent = person.recipient;
+      document.getElementById('singleClue0').value = '';
+      document.getElementById('singleClue1').value = '';
+      document.getElementById('singleClue2').value = '';
+      document.getElementById('singleClueError').classList.add('hidden');
+      toggleConfigStep('config-step-single');
+    };
+
+    window.saveSingleClues = async () => {
+      if (selectedConfigIndex === null) return;
+      const c0 = document.getElementById('singleClue0').value.trim();
+      const c1 = document.getElementById('singleClue1').value.trim();
+      const c2 = document.getElementById('singleClue2').value.trim();
+      const errEl = document.getElementById('singleClueError');
+      if (!c0 || !c1 || !c2) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const updatedParticipants = state.participants.map((p, idx) =>
+        idx === selectedConfigIndex ? { ...p, clues: [c0, c1, c2] } : p
+      );
+      state.participants = updatedParticipants;
+
+      if (stateDocRef) {
+        try {
+          await updateDoc(stateDocRef, {
+            participants: updatedParticipants,
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          await pushState();
+        }
+      }
+      showToast('¡Pistas guardadas en secreto!');
+      closeConfig();
+    };
+
+    window.openAdminPrompt = () => {
+      document.getElementById('configTitle').textContent = 'Panel Administrador';
+      document.getElementById('configSubtitle').textContent = 'Protegido con contraseña.';
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminErrorMsg').classList.add('hidden');
+      toggleConfigStep('config-step-admin-login');
+    };
+
+    window.verifyAdminPassword = () => {
+      const val = document.getElementById('adminPasswordInput').value;
+      if (val !== ADMIN_PASSWORD) {
+        document.getElementById('adminErrorMsg').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('configTitle').textContent = 'Admin: Participantes y Pistas';
+      document.getElementById('configSubtitle').textContent = 'Aquí puedes ver y editar las 3 pistas de todos.';
+      document.getElementById('btnAdminView').classList.add('hidden');
       document.getElementById('configList').innerHTML = state.participants.map((p, i) => `
         <div class="p-3 rounded-2xl bg-slate-900/55 space-y-2">
           <input data-i="${i}" data-f="recipient" value="${p.recipient}" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-white border-0" />
@@ -961,6 +1146,11 @@
           </div>
         </div>
       `).join('');
+      toggleConfigStep('config-step-admin-list');
+    };
+
+    window.openConfig = () => {
+      showConfigSelect();
       document.getElementById('configModal').classList.remove('hidden');
     };
 
