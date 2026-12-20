@@ -3,31 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amigo Secreto Online · Pantalla Base y Celular</title>
+  <title>Amigo Secreto Navideño · En Vivo</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Inter & Mountains of Christmas -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tone.js for subtle sound effects -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <!-- Tone.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
   <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 
   <style>
+    :root {
+      --xmas-green: #017946;
+      --xmas-green-hover: #016037;
+      --xmas-red: #df4d47;
+      --xmas-red-hover: #c93d37;
+      --xmas-slate: #263532;
+      --xmas-slate-light: #324642;
+      --xmas-bg-top: #0f3a2c;
+      --xmas-bg-mid: #08241b;
+      --xmas-bg-bottom: #04140f;
+      --xmas-snow: #f4faff;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 60%, #020617 100%);
-      color: #f8fafc;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(223, 77, 71, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 0%, rgba(1, 121, 70, 0.25) 0%, transparent 45%),
+        linear-gradient(170deg, var(--xmas-bg-top) 0%, var(--xmas-bg-mid) 55%, var(--xmas-bg-bottom) 100%);
+      color: #f8fbff;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .glass {
-      background: rgba(30, 41, 59, 0.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+    .font-xmas {
+      font-family: 'Mountains of Christmas', cursive;
+    }
+
+    .glass-xmas {
+      background: rgba(11, 38, 29, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
 
     .pointer {
@@ -35,280 +56,352 @@
       height: 0;
       border-left: 14px solid transparent;
       border-right: 14px solid transparent;
-      border-top: 26px solid #fbbf24;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+      border-top: 26px solid #df4d47;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
     }
 
-    #confetti-canvas {
+    #snow-canvas {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 50;
+      z-index: 1;
+    }
+
+    /* Paisaje de colinas nevadas y pinos en la parte inferior */
+    .winter-landscape {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 30vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.85;
+    }
+
+    /* Guirnalda superior verde, rojo y blanco */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        #017946 0 24px,
+        #df4d47 24px 48px,
+        #f8fbff 48px 72px,
+        #1f3a31 72px 96px
+      );
+      z-index: 40;
+    }
+
+    /* En PC: sin scroll vertical */
+    @media (min-width: 1024px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
     }
   </style>
 </head>
-<body class="p-4 sm:p-6 flex flex-col items-center">
+<body class="pt-4 pb-3 px-4 sm:px-6 flex flex-col items-center">
 
-  <canvas id="confetti-canvas"></canvas>
+  <div class="garland"></div>
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Paisaje invernal SVG de fondo -->
+  <div class="winter-landscape">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" class="w-full h-full">
+      <!-- Pinos silueta izquierda -->
+      <path d="M60,260 L110,120 L160,260 Z" fill="#0b2d22"/>
+      <path d="M130,270 L195,95 L260,270 Z" fill="#072118"/>
+      <path d="M230,265 L280,150 L330,265 Z" fill="#0d3528"/>
+      <!-- Pinos silueta derecha -->
+      <path d="M1120,270 L1185,110 L1250,270 Z" fill="#072118"/>
+      <path d="M1210,265 L1265,140 L1320,265 Z" fill="#0d3528"/>
+      <path d="M1290,270 L1360,90 L1430,270 Z" fill="#072118"/>
+      <!-- Colinas nevadas suaves -->
+      <path d="M0,265 Q320,205 680,255 T1440,235 L1440,320 L0,320 Z" fill="#cfe4dd" fill-opacity="0.22"/>
+      <path d="M0,285 Q420,240 840,280 T1440,260 L1440,320 L0,320 Z" fill="#eef7f4" fill-opacity="0.28"/>
+    </svg>
+  </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#017946] text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300">
     Listo
   </div>
 
-  <!-- Top Bar -->
-  <header class="w-full max-w-5xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-    <div>
-      <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-400 mb-0.5">
-        Dinámica Online · 8 Participantes
-      </span>
-      <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-        Amigo Secreto en Vivo
-      </h1>
-    </div>
+  <!-- Wrapper principal que ocupa exactamente la pantalla en PC -->
+  <div class="relative z-10 w-full max-w-6xl flex flex-col lg:h-full">
 
-    <div class="flex flex-wrap items-center gap-2">
-      <!-- Mode switcher for testing -->
-      <button id="btnModeBase" onclick="setMode('base')" class="text-xs px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold transition">
-        📺 Pantalla Base
-      </button>
-      <button id="btnModeMobile" onclick="setMode('mobile')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-slate-600/60 hover:bg-slate-700 transition">
-        📱 Vista Celular
-      </button>
-      <button onclick="openConfig()" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 transition">
-        ⚙️ Editar
-      </button>
-    </div>
-  </header>
-
-  <!-- ==================== PANTALLA BASE (TV / PC) ==================== -->
-  <main id="view-base" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- Left Sidebar: QR Initial -->
-    <aside class="lg:col-span-4 glass rounded-3xl p-5 flex flex-col items-center text-center shadow-2xl">
-      <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold mb-1">
-        Escanea para unirte
-      </span>
-      <h2 class="text-lg font-bold text-white mb-3">Código QR Inicial</h2>
-
-      <div id="qrcode" class="bg-white p-3 rounded-2xl shadow-lg mb-3"></div>
-
-      <!-- URL pública para el QR (necesario al probar en vista previa) -->
-      <div class="w-full text-left mb-3">
-        <label for="publicUrlInput" class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">
-          URL pública (cuando la subas a internet)
-        </label>
-        <div class="flex gap-1.5">
-          <input
-            id="publicUrlInput"
-            type="url"
-            placeholder="https://tu-sitio.netlify.app"
-            class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-600/70 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
-          />
-          <button
-            onclick="updateQrFromInput()"
-            class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition shrink-0"
-          >
-            QR
-          </button>
-        </div>
-        <p id="qrWarning" class="hidden text-[10px] text-amber-300 mt-1.5 leading-snug">
-          ⚠️ Estás en una vista previa temporal (<code>blob:</code>). Sube este archivo a Netlify Drop / GitHub Pages y pega tu link arriba para que el QR funcione en los celulares.
-        </p>
-      </div>
-
-      <p class="text-xs text-slate-300 leading-relaxed mb-3">
-        Cada participante escanea este QR para ver si le toca una <b>pista secreta</b> y poder <b>votar desde su celular</b>.
-      </p>
-
-      <div class="w-full pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs">
-        <span class="text-slate-400">Estado:</span>
-        <span id="syncStatus" class="text-emerald-400 font-semibold">● Conectado</span>
-      </div>
-    </aside>
-
-    <!-- Right Main Panel: Steps -->
-    <section class="lg:col-span-8 glass rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col">
-
-      <!-- Step Indicator -->
-      <div class="flex flex-wrap items-center justify-center gap-2 mb-6 text-[11px] font-semibold uppercase tracking-wider">
-        <span id="ind-wheel" class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 transition">1. Ruleta</span>
-        <span class="text-slate-600">→</span>
-        <span id="ind-clues" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 transition">2. Pistas (3 al azar)</span>
-        <span class="text-slate-600">→</span>
-        <span id="ind-voting" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 transition">3. Votación en vivo</span>
-      </div>
-
-      <!-- BASE STEP 1: WHEEL -->
-      <div id="base-step-wheel" class="flex flex-col items-center">
-        <div class="w-full flex items-center justify-between mb-2">
-          <h2 class="text-lg font-bold text-white">Gira la Ruleta</h2>
-          <span id="remainingBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 font-medium">
-            8 restantes
+    <!-- Top Bar -->
+    <header class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="text-3xl sm:text-4xl drop-shadow">❄️</div>
+        <div>
+          <span class="block text-[10px] font-bold uppercase tracking-[0.22em] text-sky-100">
+            Navidad 2026 · 8 Participantes
           </span>
-        </div>
-
-        <div class="relative flex flex-col items-center justify-center my-2">
-          <div class="pointer z-20 -mb-3"></div>
-          <canvas id="wheelCanvas" width="320" height="320" class="w-64 h-64 sm:w-72 sm:h-72 rounded-full shadow-2xl border-4 border-slate-700/80"></canvas>
-        </div>
-
-        <div class="w-full max-w-sm space-y-2 mt-4">
-          <button id="spinBtn" onclick="spinWheel()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition active:scale-[0.99]">
-            Girar Ruleta
-          </button>
-          <button onclick="resetAll()" class="w-full py-2 rounded-xl border border-slate-600/60 text-xs text-slate-300 hover:bg-slate-800/80 transition">
-            Reiniciar partida completa
-          </button>
-        </div>
-
-        <div class="w-full mt-5 pt-4 border-t border-slate-700/60">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ya jugaron</span>
-            <span id="playedCount" class="text-xs text-slate-400">0 / 8</span>
-          </div>
-          <div id="historyList" class="flex flex-wrap gap-1.5 min-h-[24px]">
-            <span class="text-xs text-slate-500 italic">Aún no hay turnos jugados.</span>
-          </div>
+          <h1 class="font-xmas text-2xl sm:text-3xl font-bold tracking-wide text-white leading-none">
+            Amigo Secreto en Vivo
+          </h1>
         </div>
       </div>
 
-      <!-- BASE STEP 2: CLUES ASSIGNED -->
-      <div id="base-step-clues" class="hidden flex-col gap-5">
-        <div class="text-center border-b border-slate-700/70 pb-4">
-          <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">Turno de...</span>
-          <h2 id="baseCluesRecipient" class="text-4xl font-extrabold text-white mt-1">Lore</h2>
-          <p class="text-xs text-slate-300 mt-1">
-            Se enviaron <b>3 pistas al azar</b> (una a cada uno) a los celulares de:
-          </p>
-        </div>
-
-        <div id="assignedHoldersList" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <!-- 3 assigned holders injected by JS -->
-        </div>
-
-        <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-700/70 text-center">
-          <p class="text-xs text-slate-300">
-            Cada uno de los 3 elegidos lee su pista en voz alta desde su celular. Cuando estén listos, avanza a la votación.
-          </p>
-        </div>
-
-        <button onclick="advanceToVoting()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
-          Avanzar a la votación →
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnModeBase" onclick="setMode('base')" class="text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0">
+          📺 Pantalla Base
+        </button>
+        <button id="btnModeMobile" onclick="setMode('mobile')" class="text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0">
+          📱 Vista Celular
+        </button>
+        <button onclick="openConfig()" class="text-xs px-3.5 py-2 rounded-full bg-[#df4d47] hover:bg-[#c93d37] text-white font-semibold shadow transition border-0">
+          ⚙️ Editar
         </button>
       </div>
+    </header>
 
-      <!-- BASE STEP 3: LIVE VOTING RESULTS -->
-      <div id="base-step-voting" class="hidden flex-col gap-5">
-        <div class="text-center border-b border-slate-700/70 pb-4">
-          <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-400 font-semibold">
-            Votación en línea
+    <!-- ==================== PANTALLA BASE (TV / PC) ==================== -->
+    <main id="view-base" class="w-full flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left Sidebar: QR -->
+      <aside class="lg:col-span-4 glass-xmas rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between text-center min-h-0">
+        <div class="w-full flex flex-col items-center">
+          <span class="text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-bold mb-0.5">
+            🎅 Escanea para unirte
           </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-            ¿Quién es el Amigo Secreto de <span id="baseVotingRecipient"></span>?
-          </h2>
-          <p id="baseTotalVotes" class="text-xs text-amber-300 font-semibold mt-1">
-            0 votos recibidos
+          <h2 class="font-xmas text-2xl text-white mb-2">Código QR</h2>
+
+          <div id="qrcode" class="bg-white p-2.5 rounded-2xl shadow-xl mb-2.5"></div>
+
+          <div class="w-full text-left mb-2">
+            <label for="publicUrlInput" class="block text-[10px] uppercase tracking-wider text-slate-200 font-semibold mb-1">
+              URL pública
+            </label>
+            <div class="flex gap-1.5">
+              <input
+                id="publicUrlInput"
+                type="url"
+                placeholder="https://tu-sitio.netlify.app"
+                class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-900/70 text-[11px] text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#017946] border-0"
+              />
+              <button
+                onclick="updateQrFromInput()"
+                class="px-3 py-1.5 rounded-lg bg-[#017946] hover:bg-[#016037] text-white font-bold text-[11px] transition shrink-0 border-0"
+              >
+                QR
+              </button>
+            </div>
+            <p id="qrWarning" class="hidden text-[10px] text-rose-200 mt-1 leading-tight">
+              ⚠️ Vista previa temporal (<code>blob:</code>). Pega tu link público arriba.
+            </p>
+          </div>
+
+          <p class="text-[11px] text-slate-100 leading-snug px-1">
+            Escanea desde tu celular para recibir una <b>pista secreta</b> y <b>votar en vivo</b>.
           </p>
         </div>
 
-        <div id="liveResultsList" class="space-y-2.5">
-          <!-- Live voting bars injected by JS -->
+        <div class="w-full pt-2.5 mt-2 border-t border-white/15 flex items-center justify-between text-xs shrink-0">
+          <span class="text-slate-200">Conexión:</span>
+          <span id="syncStatus" class="text-emerald-300 font-semibold">● Conectando...</span>
+        </div>
+      </aside>
+
+      <!-- Right Main Panel: Steps -->
+      <section class="lg:col-span-8 glass-xmas rounded-3xl p-4 sm:p-5 flex flex-col min-h-0">
+
+        <!-- Step Indicator -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-3 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shrink-0">
+          <span id="ind-wheel" class="px-2.5 py-1 rounded-full bg-[#017946] text-white transition">1. 🎡 Ruleta</span>
+          <span class="text-white/40">→</span>
+          <span id="ind-clues" class="px-2.5 py-1 rounded-full bg-slate-900/55 text-slate-300 transition">2. 🎁 Pistas (3 al azar)</span>
+          <span class="text-white/40">→</span>
+          <span id="ind-voting" class="px-2.5 py-1 rounded-full bg-slate-900/55 text-slate-300 transition">3. 🗳️ Votación</span>
         </div>
 
-        <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-          <button onclick="nextContestant()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+        <!-- BASE STEP 1: WHEEL -->
+        <div id="base-step-wheel" class="flex-1 min-h-0 flex flex-col items-center justify-between">
+          <div class="w-full flex items-center justify-between shrink-0">
+            <h2 class="font-xmas text-2xl text-white">Gira la Ruleta Navideña</h2>
+            <span id="remainingBadge" class="text-xs px-3 py-1 rounded-full bg-[#df4d47] text-white font-semibold shadow">
+              8 restantes
+            </span>
+          </div>
+
+          <!-- Wheel responsive container so it never forces scroll -->
+          <div class="relative flex flex-col items-center justify-center flex-1 min-h-0 my-1">
+            <div class="pointer z-20 -mb-3 shrink-0"></div>
+            <canvas
+              id="wheelCanvas"
+              width="340"
+              height="340"
+              class="w-56 h-56 sm:w-64 sm:h-64 lg:h-[min(42vh,320px)] lg:w-[min(42vh,320px)] rounded-full shadow-2xl"
+            ></canvas>
+          </div>
+
+          <div class="w-full max-w-md flex flex-col sm:flex-row gap-2 shrink-0 mt-1">
+            <button id="spinBtn" onclick="spinWheel()" class="flex-1 py-2.5 rounded-2xl bg-[#df4d47] hover:bg-[#c93d37] text-white font-extrabold text-sm uppercase tracking-wider shadow-lg transition active:scale-[0.98] border-0">
+              🎅 Girar Ruleta
+            </button>
+            <button onclick="resetAll()" class="px-4 py-2.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-xs text-white font-semibold transition border-0">
+              Reiniciar
+            </button>
+          </div>
+
+          <div class="w-full mt-2.5 pt-2.5 border-t border-white/15 shrink-0">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-200">Ya jugaron</span>
+              <span id="playedCount" class="text-[10px] text-slate-200 font-semibold">0 / 8</span>
+            </div>
+            <div id="historyList" class="flex flex-wrap gap-1.5 min-h-[22px]">
+              <span class="text-[11px] text-slate-300/70 italic">Aún no hay turnos jugados.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BASE STEP 2: CLUES ASSIGNED -->
+        <div id="base-step-clues" class="hidden flex-1 min-h-0 flex-col justify-between gap-3">
+          <div class="text-center border-b border-white/15 pb-3 shrink-0">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-bold">Turno de...</span>
+            <h2 id="baseCluesRecipient" class="font-xmas text-5xl text-white mt-0.5 leading-tight">Lore</h2>
+            <p class="text-xs text-slate-100 mt-1">
+              Se enviaron <b>3 pistas secretas</b> a los celulares de:
+            </p>
+          </div>
+
+          <div id="assignedHoldersList" class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto">
+            <!-- 3 holders -->
+          </div>
+
+          <div class="space-y-2.5 shrink-0">
+            <div class="bg-slate-900/55 rounded-2xl p-3 text-center">
+              <p class="text-xs text-slate-100">
+                Cada elegido lee su pista en voz alta desde su celular. Cuando estén listos, pasa a la votación.
+              </p>
+            </div>
+            <button onclick="advanceToVoting()" class="w-full py-3 rounded-2xl bg-[#017946] hover:bg-[#016037] text-white font-extrabold text-sm uppercase tracking-wider shadow-lg transition border-0">
+              Avanzar a la votación →
+            </button>
+          </div>
+        </div>
+
+        <!-- BASE STEP 3: LIVE VOTING RESULTS -->
+        <div id="base-step-voting" class="hidden flex-1 min-h-0 flex-col gap-3">
+          <div class="text-center border-b border-white/15 pb-2 shrink-0">
+            <span class="text-[10px] uppercase tracking-[0.2em] text-emerald-300 font-bold">
+              🎁 Votación en línea
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+              ¿Quién es el Amigo Secreto de <span id="baseVotingRecipient" class="text-rose-300"></span>?
+            </h2>
+            <p id="baseTotalVotes" class="text-xs text-slate-200 font-semibold mt-0.5">
+              0 votos recibidos
+            </p>
+          </div>
+
+          <div id="liveResultsList" class="flex-1 min-h-0 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1 content-start">
+            <!-- 8 bars -->
+          </div>
+
+          <button onclick="nextContestant()" class="w-full py-3 rounded-2xl bg-[#017946] hover:bg-[#016037] text-white font-extrabold text-sm uppercase tracking-wider shadow-lg transition shrink-0 border-0">
             Siguiente concursante ↻
           </button>
         </div>
-      </div>
 
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <!-- ==================== VISTA CELULAR ==================== -->
-  <main id="view-mobile" class="hidden w-full max-w-md glass rounded-3xl p-5 shadow-2xl flex-col gap-4">
+    <!-- ==================== VISTA CELULAR ==================== -->
+    <main id="view-mobile" class="hidden w-full max-w-md mx-auto glass-xmas rounded-3xl p-5 flex-col gap-4 my-auto">
 
-    <!-- Step 0: Select who you are -->
-    <section id="mobile-login" class="flex flex-col gap-3">
-      <div class="text-center">
-        <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">Bienvenido/a</span>
-        <h2 class="text-xl font-extrabold text-white mt-1">¿Quién eres?</h2>
-        <p class="text-xs text-slate-400 mt-1">Selecciona tu nombre para ver tus pistas y votar.</p>
-      </div>
-      <div id="mobileIdentityGrid" class="grid grid-cols-2 gap-2.5 mt-2">
-        <!-- Names injected by JS -->
-      </div>
-    </section>
-
-    <!-- Logged in wrapper -->
-    <section id="mobile-app" class="hidden flex-col gap-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-700/70">
-        <div>
-          <span class="text-[10px] uppercase tracking-widest text-slate-400">Conectado como</span>
-          <div id="mobileUserName" class="text-base font-bold text-amber-300">-</div>
-        </div>
-        <button onclick="logoutMobile()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-600/60">
-          Cambiar
-        </button>
-      </div>
-
-      <!-- Mobile State: Waiting / Wheel -->
-      <div id="mobile-state-wheel" class="py-8 text-center space-y-2">
-        <div class="text-4xl">🎡</div>
-        <h3 class="text-lg font-bold text-white">Mira la pantalla base</h3>
-        <p class="text-xs text-slate-400">
-          Estamos girando la ruleta para elegir al siguiente concursante.
-        </p>
-      </div>
-
-      <!-- Mobile State: Clues -->
-      <div id="mobile-state-clues" class="hidden flex-col gap-3 text-center py-4">
-        <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400 font-semibold">
-          Turno de <span id="mobileCluesRecipient"></span>
-        </span>
-
-        <div id="mobileClueCard" class="p-5 rounded-2xl bg-amber-400/15 border border-amber-400/50">
-          <!-- Secret clue or wait message injected by JS -->
-        </div>
-      </div>
-
-      <!-- Mobile State: Voting -->
-      <div id="mobile-state-voting" class="hidden flex-col gap-3">
+      <!-- Login -->
+      <section id="mobile-login" class="flex flex-col gap-3">
         <div class="text-center">
-          <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-400 font-semibold">¡A votar!</span>
-          <h3 class="text-lg font-extrabold text-white mt-0.5">
-            ¿Quién es el Amigo Secreto de <span id="mobileVotingRecipient"></span>?
-          </h3>
+          <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">❄️ Feliz Navidad</span>
+          <h2 class="font-xmas text-3xl text-white mt-1">¿Quién eres?</h2>
+          <p class="text-xs text-slate-200 mt-1">Elige tu nombre para recibir tus pistas y votar.</p>
+        </div>
+        <div id="mobileIdentityGrid" class="grid grid-cols-2 gap-2.5 mt-1"></div>
+      </section>
+
+      <!-- App -->
+      <section id="mobile-app" class="hidden flex-col gap-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/15">
+          <div>
+            <span class="text-[10px] uppercase tracking-widest text-slate-300">Conectado como</span>
+            <div id="mobileUserName" class="text-lg font-extrabold text-white">-</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="mobileSyncDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow"></span>
+            <button onclick="logoutMobile()" class="text-[11px] px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white border-0">
+              Cambiar
+            </button>
+          </div>
         </div>
 
-        <div id="mobileVoteGrid" class="grid grid-cols-2 gap-2.5">
-          <!-- 8 voting buttons injected by JS -->
+        <!-- Waiting / Wheel -->
+        <div id="mobile-state-wheel" class="py-8 text-center space-y-2">
+          <div class="text-5xl animate-bounce">🎅</div>
+          <h3 class="font-xmas text-2xl text-white">Mira la pantalla base</h3>
+          <p class="text-xs text-slate-200">
+            Estamos girando la ruleta para elegir al siguiente concursante.
+          </p>
         </div>
 
-        <p id="mobileVoteConfirmed" class="hidden text-center text-xs text-emerald-300 font-semibold bg-emerald-500/15 border border-emerald-500/30 py-2 rounded-xl">
-          ✓ ¡Voto enviado! Mira los resultados en la pantalla base.
-        </p>
-      </div>
-    </section>
-  </main>
+        <!-- Clues -->
+        <div id="mobile-state-clues" class="hidden flex-col gap-3 text-center py-2">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">
+            Turno de <span id="mobileCluesRecipient"></span>
+          </span>
+          <div id="mobileClueCard" class="p-5 rounded-2xl bg-[#df4d47] shadow-inner"></div>
+        </div>
+
+        <!-- Voting -->
+        <div id="mobile-state-voting" class="hidden flex-col gap-3">
+          <div class="text-center">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-emerald-300 font-bold">🎁 ¡A votar!</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">
+              ¿Quién es el Amigo Secreto de <span id="mobileVotingRecipient" class="text-rose-300"></span>?
+            </h3>
+          </div>
+
+          <div id="mobileVoteGrid" class="grid grid-cols-2 gap-2.5"></div>
+
+          <p id="mobileVoteConfirmed" class="hidden text-center text-xs text-white font-bold bg-[#017946] py-2 rounded-xl shadow">
+            ✓ ¡Voto registrado! Mira los resultados en la pantalla base.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- Config Modal -->
-  <div id="configModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-2xl rounded-3xl p-5 sm:p-6 max-h-[90vh] flex flex-col shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-xmas w-full max-w-2xl rounded-3xl p-5 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
         <div>
-          <h2 class="text-lg font-bold text-white">Editar Participantes y Pistas</h2>
-          <p class="text-xs text-slate-400">Configura los 8 nombres y sus 3 pistas.</p>
+          <h2 class="font-xmas text-2xl text-white">Editar Participantes y Pistas</h2>
+          <p class="text-xs text-slate-200">Configura los 8 nombres y sus 3 pistas.</p>
         </div>
-        <button onclick="closeConfig()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+        <button onclick="closeConfig()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">
           Cerrar
         </button>
       </div>
-      <div id="configList" class="overflow-y-auto space-y-3 pr-1 flex-1"></div>
-      <div class="pt-4 mt-4 border-t border-slate-700/70 flex justify-end gap-2">
-        <button onclick="closeConfig()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-200">Cancelar</button>
-        <button onclick="saveConfig()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs">Guardar cambios</button>
+      <div id="configList" class="overflow-y-auto thin-scroll space-y-2.5 pr-1 flex-1"></div>
+      <div class="pt-3 mt-3 border-t border-white/15 flex justify-end gap-2">
+        <button onclick="closeConfig()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs text-white border-0">Cancelar</button>
+        <button onclick="saveConfig()" class="px-4 py-2 rounded-xl bg-[#017946] hover:bg-[#016037] text-white font-bold text-xs border-0">Guardar cambios</button>
       </div>
     </div>
   </div>
@@ -316,27 +409,39 @@
   <!-- Firebase + App Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      getDocFromServer
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const sliceColors = ['#f59e0b', '#fbbf24', '#38bdf8', '#34d399', '#a78bfa', '#fb7185', '#f97316', '#2dd4bf'];
+      // Paleta navideña plana (rojo bota, verde pino y gris pizarra)
+    const sliceColors = ['#df4d47', '#017946', '#333b48', '#c83e38', '#028c52', '#475263', '#e05c56', '#016037'];
+
+    const defaultParticipants = [
+      { recipient: 'Cristian', clues: ['Pista 1 de Cristian', 'Pista 2 de Cristian', 'Pista 3 de Cristian'] },
+      { recipient: 'Lore', clues: ['¡Hizo esta página!', 'Tu mejor hijo/a', 'El que te dio tu primer nieto'] },
+      { recipient: 'Toti', clues: ['Pista 1 de Toti', 'Pista 2 de Toti', 'Pista 3 de Toti'] },
+      { recipient: 'Pato', clues: ['Pista 1 de Pato', 'Pista 2 de Pato', 'Pista 3 de Pato'] },
+      { recipient: 'Pealo', clues: ['Pista 1 de Pealo', 'Pista 2 de Pealo', 'Pista 3 de Pealo'] },
+      { recipient: 'Javi', clues: ['Pista 1 de Javi', 'Pista 2 de Javi', 'Pista 3 de Javi'] },
+      { recipient: 'Panchi', clues: ['Pista 1 de Panchi', 'Pista 2 de Panchi', 'Pista 3 de Panchi'] },
+      { recipient: 'Fran', clues: ['Pista 1 de Fran', 'Pista 2 de Fran', 'Pista 3 de Fran'] }
+    ];
 
     let state = {
       phase: 'wheel', // 'wheel' | 'clues' | 'voting'
-      participants: [
-        { recipient: 'Lore', clues: ['¡Hizo esta página!', 'Tu mejor hijo/a', 'El que te dio tu primer nieto'] },
-        { recipient: 'Cristian', clues: ['Pista 1 de Cristian', 'Pista 2 de Cristian', 'Pista 3 de Cristian'] },
-        { recipient: 'Camila', clues: ['Pista 1 de Camila', 'Pista 2 de Camila', 'Pista 3 de Camila'] },
-        { recipient: 'Diego', clues: ['Pista 1 de Diego', 'Pista 2 de Diego', 'Pista 3 de Diego'] },
-        { recipient: 'Sofía', clues: ['Pista 1 de Sofía', 'Pista 2 de Sofía', 'Pista 3 de Sofía'] },
-        { recipient: 'Matías', clues: ['Pista 1 de Matías', 'Pista 2 de Matías', 'Pista 3 de Matías'] },
-        { recipient: 'Vale', clues: ['Pista 1 de Vale', 'Pista 2 de Vale', 'Pista 3 de Vale'] },
-        { recipient: 'Nico', clues: ['Pista 1 de Nico', 'Pista 2 de Nico', 'Pista 3 de Nico'] }
-      ],
-      remainingNames: ['Lore', 'Cristian', 'Camila', 'Diego', 'Sofía', 'Matías', 'Vale', 'Nico'],
+      participants: defaultParticipants,
+      remainingNames: defaultParticipants.map(p => p.recipient),
       playedNames: [],
       currentRecipient: null,
       clueAssignments: {},
-      votes: {}
+      votes: {},
+      updatedAt: Date.now()
     };
 
     const firebaseConfig = {
@@ -348,30 +453,68 @@
       appId: "1:78691962158:web:ce9128d04f1208fbbdbebf"
     };
 
+    let currentMode = new URLSearchParams(window.location.search).get('mode') === 'mobile' ? 'mobile' : 'base';
+    let mobileUser = localStorage.getItem('as_mobile_user') || null;
+    let currentAngle = 0;
+    let isSpinning = false;
+    let db = null;
+    let stateDocRef = null;
+
+    // Nieve sutil de fondo
+    function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+      const count = w < 640 ? 28 : 55;
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 0.8,
+        d: Math.random() * 0.7 + 0.3
+      }));
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        for (const f of flakes) {
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          f.y += f.d;
+          f.x += Math.sin(f.y * 0.01) * 0.3;
+          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        }
+        ctx.fill();
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
     function generateQR(customBaseUrl) {
       const container = document.getElementById('qrcode');
       const warning = document.getElementById('qrWarning');
       const input = document.getElementById('publicUrlInput');
+      if (!container) return;
       container.innerHTML = '';
 
       const rawUrl = (customBaseUrl || window.location.href).split('?')[0];
       const isTemp = rawUrl.startsWith('blob:') || rawUrl.startsWith('data:') || rawUrl.startsWith('about:');
 
-      if (input && !input.value && !isTemp) {
-        input.value = rawUrl;
-      }
-
-      if (warning) {
-        warning.classList.toggle('hidden', !isTemp);
-      }
+      if (input && !input.value && !isTemp) input.value = rawUrl;
+      if (warning) warning.classList.toggle('hidden', !isTemp);
 
       const mobileUrl = `${rawUrl}?mode=mobile`;
       if (typeof QRCode !== 'undefined') {
         new QRCode(container, {
           text: mobileUrl,
-          width: 160,
-          height: 160,
-          colorDark: '#0f172a',
+          width: 148,
+          height: 148,
+          colorDark: '#071f17',
           colorLight: '#ffffff',
           correctLevel: QRCode.CorrectLevel.H
         });
@@ -380,35 +523,34 @@
 
     window.updateQrFromInput = () => {
       const val = document.getElementById('publicUrlInput').value.trim();
-      if (!val) {
-        showToast('Pega primero tu URL pública');
-        return;
-      }
+      if (!val) return showToast('Pega primero tu URL pública');
       const normalized = val.startsWith('http') ? val : `https://${val}`;
       document.getElementById('publicUrlInput').value = normalized;
       generateQR(normalized);
-      showToast('QR actualizado con tu URL pública');
+      showToast('QR actualizado');
     };
 
-    let currentMode = new URLSearchParams(window.location.search).get('mode') === 'mobile' ? 'mobile' : 'base';
-    let mobileUser = null;
-    let currentAngle = 0;
-    let isSpinning = false;
-    let db = null;
-    let stateDocRef = null;
-    let currentUser = null;
-
-    // Initialize Firebase with your project config
+    // Conexión rápida a Firestore con caché local
     async function initCloud() {
       try {
         const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        currentUser = { connected: true };
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache()
+        });
         stateDocRef = doc(db, 'amigo_secreto_rooms', 'sala_principal');
 
-        onSnapshot(stateDocRef, (snap) => {
-          document.getElementById('syncStatus').textContent = '● Conectado (Firebase)';
-          document.getElementById('syncStatus').className = 'text-emerald-400 font-semibold';
+        const setStatus = (ok, text) => {
+          const el = document.getElementById('syncStatus');
+          if (el) {
+            el.textContent = text;
+            el.className = ok ? 'text-emerald-300 font-semibold' : 'text-rose-400 font-semibold';
+          }
+          const dot = document.getElementById('mobileSyncDot');
+          if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'} shadow`;
+        };
+
+        onSnapshot(stateDocRef, { includeMetadataChanges: false }, (snap) => {
+          setStatus(true, '● En vivo');
           if (snap.exists()) {
             state = snap.data();
             renderAll();
@@ -416,8 +558,20 @@
             pushState();
           }
         }, () => {
-          document.getElementById('syncStatus').textContent = '● Error de conexión';
-          document.getElementById('syncStatus').className = 'text-rose-400 font-semibold';
+          setStatus(false, '● Error de red');
+        });
+
+        document.addEventListener('visibilitychange', async () => {
+          if (document.visibilityState === 'visible' && stateDocRef) {
+            try {
+              const fresh = await getDocFromServer(stateDocRef);
+              if (fresh.exists()) {
+                state = fresh.data();
+                renderAll();
+                setStatus(true, '● En vivo');
+              }
+            } catch (e) {}
+          }
         });
       } catch (e) {
         document.getElementById('syncStatus').textContent = '● Modo local';
@@ -425,6 +579,7 @@
     }
 
     async function pushState() {
+      state.updatedAt = Date.now();
       renderAll();
       if (stateDocRef) {
         try {
@@ -432,6 +587,24 @@
         } catch (e) {}
       }
     }
+
+    window.castVote = async (candidateName) => {
+      if (!mobileUser) return;
+      state.votes = state.votes || {};
+      state.votes[mobileUser] = candidateName;
+      playTone(['A4', 'C5']);
+      renderMobile();
+      if (stateDocRef) {
+        try {
+          await updateDoc(stateDocRef, {
+            [`votes.${mobileUser}`]: candidateName,
+            updatedAt: Date.now()
+          });
+        } catch (e) {
+          pushState();
+        }
+      }
+    };
 
     window.setMode = (mode) => {
       currentMode = mode;
@@ -443,14 +616,15 @@
       if (mode === 'base') {
         viewBase.classList.remove('hidden');
         viewMobile.classList.add('hidden');
-        btnBase.className = 'text-xs px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold transition';
-        btnMobile.className = 'text-xs px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-slate-600/60 hover:bg-slate-700 transition';
+        viewMobile.classList.remove('flex');
+        btnBase.className = 'text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0';
+        btnMobile.className = 'text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0';
       } else {
         viewBase.classList.add('hidden');
         viewMobile.classList.remove('hidden');
         viewMobile.classList.add('flex');
-        btnMobile.className = 'text-xs px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold transition';
-        btnBase.className = 'text-xs px-3 py-1.5 rounded-full bg-slate-800 text-slate-200 border border-slate-600/60 hover:bg-slate-700 transition';
+        btnMobile.className = 'text-xs px-3.5 py-2 rounded-full bg-[#017946] text-white font-bold shadow transition border-0';
+        btnBase.className = 'text-xs px-3.5 py-2 rounded-full bg-[#333b48] text-white hover:bg-[#434d5e] transition border-0';
       }
       renderAll();
     };
@@ -462,7 +636,7 @@
         const synth = new Tone.PolySynth(Tone.Synth).toDestination();
         synth.volume.value = -12;
         const now = Tone.now();
-        notes.forEach((n, idx) => synth.triggerAttackRelease(n, '8n', now + idx * 0.1));
+        notes.forEach((n, idx) => synth.triggerAttackRelease(n, '8n', now + idx * 0.09));
       } catch (e) {}
     }
 
@@ -490,14 +664,14 @@
       document.getElementById('remainingBadge').textContent = `${rem.length} restante${rem.length === 1 ? '' : 's'}`;
 
       if (rem.length === 0) {
-        ctx.fillStyle = '#1e293b';
+        ctx.fillStyle = '#333b48';
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('¡Todos listos!', cx, cy + 6);
+        ctx.fillText('❄️ ¡Todos listos!', cx, cy + 6);
         return;
       }
 
@@ -511,26 +685,28 @@
         ctx.closePath();
         ctx.fillStyle = sliceColors[i % sliceColors.length];
         ctx.fill();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#f4faff';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + arc / 2);
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 15px Inter, sans-serif';
-        ctx.fillText(name, radius - 18, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 17px Inter, sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(name, radius - 18, 6);
         ctx.restore();
       });
 
       ctx.beginPath();
-      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-      ctx.fillStyle = '#0f172a';
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#f4faff';
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#df4d47';
       ctx.stroke();
     }
 
@@ -553,7 +729,7 @@
       const finalAngle = currentAngle + extraSpins + (((desiredAngle - currentAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 
       const startAngle = currentAngle;
-      const duration = 2600;
+      const duration = 2400;
       const startTime = performance.now();
 
       function animate(now) {
@@ -567,8 +743,7 @@
         } else {
           isSpinning = false;
           document.getElementById('spinBtn').disabled = false;
-          const pickedName = rem[winnerIndex];
-          assignRandomClues(pickedName);
+          assignRandomClues(rem[winnerIndex]);
         }
       }
       requestAnimationFrame(animate);
@@ -578,7 +753,6 @@
       const person = state.participants.find(p => p.recipient === recipientName);
       const clues = person ? person.clues : ['Pista 1', 'Pista 2', 'Pista 3'];
 
-      // Pick 3 random participants (excluding recipient if possible) to hold 1 clue each
       const pool = state.participants
         .map(p => p.recipient)
         .filter(n => n !== recipientName)
@@ -629,57 +803,49 @@
 
     window.selectMobileUser = (name) => {
       mobileUser = name;
+      localStorage.setItem('as_mobile_user', name);
       renderMobile();
     };
 
     window.logoutMobile = () => {
       mobileUser = null;
+      localStorage.removeItem('as_mobile_user');
       renderMobile();
     };
 
-    window.castVote = (candidateName) => {
-      if (!mobileUser) return;
-      state.votes[mobileUser] = candidateName;
-      playTone(['A4', 'C5']);
-      pushState();
-    };
-
     function renderBase() {
-      const steps = ['wheel', 'clues', 'voting'];
-      steps.forEach(s => {
+      ['wheel', 'clues', 'voting'].forEach(s => {
         const el = document.getElementById(`base-step-${s}`);
         const ind = document.getElementById(`ind-${s}`);
         if (s === state.phase) {
           el.classList.remove('hidden');
           el.classList.add('flex');
-          ind.className = 'px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 transition';
+          ind.className = 'px-2.5 py-1 rounded-full bg-[#017946] text-white transition shadow';
         } else {
           el.classList.add('hidden');
           el.classList.remove('flex');
-          ind.className = 'px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 transition';
+          ind.className = 'px-2.5 py-1 rounded-full bg-slate-900/55 text-slate-300 transition';
         }
       });
 
-      // History
       const hList = document.getElementById('historyList');
       document.getElementById('playedCount').textContent = `${state.playedNames.length} / ${state.participants.length}`;
       if (state.playedNames.length === 0) {
-        hList.innerHTML = '<span class="text-xs text-slate-500 italic">Aún no hay turnos jugados.</span>';
+        hList.innerHTML = '<span class="text-[11px] text-slate-300/70 italic">Aún no hay turnos jugados.</span>';
       } else {
-        hList.innerHTML = state.playedNames.map(n => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600/60 text-slate-200">${n}</span>`).join('');
+        hList.innerHTML = state.playedNames.map(n => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#017946] text-white font-semibold">❄️ ${n}</span>`).join('');
       }
 
       if (state.phase === 'wheel') drawWheel();
 
       if (state.phase === 'clues') {
         document.getElementById('baseCluesRecipient').textContent = state.currentRecipient || '';
-        const list = document.getElementById('assignedHoldersList');
         const holders = Object.keys(state.clueAssignments || {});
-        list.innerHTML = holders.map((h, i) => `
-          <div class="p-4 rounded-2xl bg-amber-400/15 border border-amber-400/40 text-center">
-            <div class="text-[10px] uppercase tracking-widest text-amber-300 font-bold mb-1">Pista ${i + 1}</div>
-            <div class="text-base font-extrabold text-white">${h}</div>
-            <div class="text-[11px] text-slate-300 mt-1">Enviada a su celular</div>
+        document.getElementById('assignedHoldersList').innerHTML = holders.map((h, i) => `
+          <div class="p-4 rounded-2xl bg-[#df4d47] text-center shadow-lg">
+            <div class="text-[10px] uppercase tracking-widest text-white/90 font-bold mb-1">🎁 Pista ${i + 1}</div>
+            <div class="text-xl font-extrabold text-white">${h}</div>
+            <div class="text-[11px] text-white/85 mt-1">Enviada a su celular</div>
           </div>
         `).join('');
       }
@@ -695,18 +861,17 @@
 
         const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         const top = sorted[0]?.[1] || 0;
-        const container = document.getElementById('liveResultsList');
-        container.innerHTML = sorted.map(([name, c]) => {
+        document.getElementById('liveResultsList').innerHTML = sorted.map(([name, c]) => {
           const pct = total > 0 ? Math.round((c / total) * 100) : 0;
           const isTop = top > 0 && c === top;
           return `
-            <div class="p-3 rounded-2xl ${isTop ? 'bg-amber-400/15 border border-amber-400/50' : 'bg-slate-900/60 border border-slate-700/70'}">
-              <div class="flex items-center justify-between text-sm mb-1.5">
-                <span class="font-bold ${isTop ? 'text-amber-300' : 'text-white'}">${isTop ? '👑 ' : ''}${name}</span>
-                <span class="text-xs font-semibold text-slate-300">${c} (${pct}%)</span>
+            <div class="p-2.5 rounded-2xl ${isTop ? 'bg-[#017946]' : 'bg-slate-900/55'}">
+              <div class="flex items-center justify-between text-xs sm:text-sm mb-1">
+                <span class="font-bold text-white">${isTop ? '👑 ' : ''}${name}</span>
+                <span class="text-xs font-semibold text-white/90">${c} (${pct}%)</span>
               </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-                <div class="h-full transition-all duration-300 ${isTop ? 'bg-amber-400' : 'bg-emerald-500/80'}" style="width:${pct}%"></div>
+              <div class="w-full h-2.5 rounded-full bg-slate-950/50 overflow-hidden">
+                <div class="h-full transition-all duration-300 ${isTop ? 'bg-white' : 'bg-[#df4d47]'}" style="width:${pct}%"></div>
               </div>
             </div>
           `;
@@ -718,12 +883,11 @@
       const login = document.getElementById('mobile-login');
       const app = document.getElementById('mobile-app');
 
-      if (!mobileUser) {
+      if (!mobileUser || !state.participants.some(p => p.recipient === mobileUser)) {
         login.classList.remove('hidden');
         app.classList.add('hidden');
-        const grid = document.getElementById('mobileIdentityGrid');
-        grid.innerHTML = state.participants.map(p => `
-          <button onclick="selectMobileUser('${p.recipient}')" class="p-3 rounded-2xl bg-slate-800 hover:bg-amber-400 hover:text-slate-950 border border-slate-600/60 text-sm font-bold transition">
+        document.getElementById('mobileIdentityGrid').innerHTML = state.participants.map(p => `
+          <button onclick="selectMobileUser('${p.recipient}')" class="p-3 rounded-2xl bg-slate-700 hover:bg-[#017946] text-sm font-bold text-white transition active:scale-95 border-0 shadow">
             ${p.recipient}
           </button>
         `).join('');
@@ -752,15 +916,15 @@
         const card = document.getElementById('mobileClueCard');
         if (myClue) {
           card.innerHTML = `
-            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold mb-1">¡Te tocó una pista secreta!</div>
+            <div class="text-[11px] uppercase tracking-wider text-white/90 font-bold mb-1">🎁 ¡Te tocó una pista secreta!</div>
             <div class="text-lg font-extrabold text-white mt-1">"${myClue}"</div>
-            <p class="text-[11px] text-slate-300 mt-2">Léela en voz alta cuando te toque.</p>
+            <p class="text-[11px] text-white/85 mt-2">Léela en voz alta cuando te toque.</p>
           `;
         } else {
           card.innerHTML = `
             <div class="text-3xl mb-1">👂</div>
             <div class="text-sm font-bold text-white">No te tocó pista esta ronda</div>
-            <p class="text-xs text-slate-300 mt-1">Pon atención a las 3 pistas que se leerán.</p>
+            <p class="text-xs text-white/85 mt-1">Pon atención a las 3 pistas que se leerán.</p>
           `;
         }
       } else if (state.phase === 'voting') {
@@ -768,11 +932,10 @@
         sVoting.classList.add('flex');
         document.getElementById('mobileVotingRecipient').textContent = state.currentRecipient || '';
         const myVote = (state.votes || {})[mobileUser];
-        const grid = document.getElementById('mobileVoteGrid');
-        grid.innerHTML = state.participants.map(p => {
+        document.getElementById('mobileVoteGrid').innerHTML = state.participants.map(p => {
           const selected = myVote === p.recipient;
           return `
-            <button onclick="castVote('${p.recipient}')" class="p-3 rounded-2xl font-bold text-sm border transition ${selected ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-800 text-white border-slate-600/60 hover:bg-slate-700'}">
+            <button onclick="castVote('${p.recipient}')" class="p-3 rounded-2xl font-bold text-sm transition active:scale-95 border-0 shadow ${selected ? 'bg-[#017946] text-white' : 'bg-slate-700 text-white hover:bg-slate-600'}">
               ${selected ? '✓ ' : ''}${p.recipient}
             </button>
           `;
@@ -788,14 +951,13 @@
 
     // Config Modal
     window.openConfig = () => {
-      const list = document.getElementById('configList');
-      list.innerHTML = state.participants.map((p, i) => `
-        <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-700/80 space-y-2">
-          <input data-i="${i}" data-f="recipient" value="${p.recipient}" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-bold text-white" />
+      document.getElementById('configList').innerHTML = state.participants.map((p, i) => `
+        <div class="p-3 rounded-2xl bg-slate-900/55 space-y-2">
+          <input data-i="${i}" data-f="recipient" value="${p.recipient}" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-white border-0" />
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input data-i="${i}" data-f="c0" value="${p.clues[0] || ''}" placeholder="Pista 1" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200" />
-            <input data-i="${i}" data-f="c1" value="${p.clues[1] || ''}" placeholder="Pista 2" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200" />
-            <input data-i="${i}" data-f="c2" value="${p.clues[2] || ''}" placeholder="Pista 3" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200" />
+            <input data-i="${i}" data-f="c0" value="${p.clues[0] || ''}" placeholder="Pista 1" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-100 border-0" />
+            <input data-i="${i}" data-f="c1" value="${p.clues[1] || ''}" placeholder="Pista 2" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-100 border-0" />
+            <input data-i="${i}" data-f="c2" value="${p.clues[2] || ''}" placeholder="Pista 3" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-100 border-0" />
           </div>
         </div>
       `).join('');
@@ -822,6 +984,7 @@
     };
 
     window.addEventListener('load', () => {
+      initSnow();
       generateQR();
       setMode(currentMode);
       initCloud();
